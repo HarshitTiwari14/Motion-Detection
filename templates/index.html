@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Motion Tracking</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #f4f6f9;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 60%;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        video {
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .warning {
+            color: red;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .timer {
+            font-size: 18px;
+            color: green;
+            margin-top: 10px;
+        }
+
+        .status {
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #333;
+        }
+    </style>
+
+    <script>
+        let seconds = 0;
+        let timerInterval;
+
+        function startProcessing() {
+            seconds = 0;
+
+            document.getElementById("status").innerHTML =
+                "🔄 Processing video... Please wait";
+
+            document.getElementById("warning").style.display = "block";
+
+            document.getElementById("timer").innerHTML =
+                "Processing Time: 0 sec";
+
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById("timer").innerHTML =
+                    "Processing Time: " + seconds + " sec";
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+
+            document.getElementById("status").innerHTML =
+                "✅ Processing Completed";
+
+            document.getElementById("warning").style.display = "none";
+        }
+
+        function showFileName(input) {
+            const fileName = input.files[0]?.name;
+            document.getElementById("fileName").innerHTML =
+                "📂 Selected File: " + fileName;
+        }
+    </script>
+</head>
+
+<body>
+
+<h2>🚀 AI Motion Tracking System</h2>
+
+<div class="box">
+
+    <form method="POST" enctype="multipart/form-data"
+          onsubmit="startProcessing()">
+
+        <input type="file" name="file" required onchange="showFileName(this)">
+        <br>
+
+        <div id="fileName" class="file-name"></div>
+
+        <br>
+        <button type="submit">Upload & Process</button>
+    </form>
+
+    <div id="status" class="status"></div>
+    <div id="timer" class="timer"></div>
+
+    <!-- ⚠️ Hidden initially -->
+    <div id="warning" class="warning" style="display:none;">
+        ⚠️ Don't close — model is running on backend
+    </div>
+
+</div>
+
+{% if input_video %}
+<div class="box">
+    <h3>📥 Uploaded Video</h3>
+    <video width="400" controls>
+        <source src="{{ input_video }}">
+    </video>
+</div>
+{% endif %}
+
+{% if output_video %}
+<div class="box">
+    <h3>✅ Processed Output</h3>
+
+    <video width="400" controls onloadeddata="stopTimer()">
+        <source src="{{ output_video }}">
+    </video>
+
+    <br><br>
+
+    <a href="{{ output_video }}" download>
+        <button>⬇ Download Result</button>
+    </a>
+</div>
+{% endif %}
+
+</body>
+</html>
